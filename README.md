@@ -4,6 +4,8 @@
 
 A web app that takes a road defect from the first photo to an accepted repair. Dispatchers plan inspection routes, inspectors record defects with photos and GPS, and contractors submit repairs that only an inspector can accept.
 
+**[Live demo](https://roads.92-5-42-152.sslip.io/)**: pick a role and sign in, the credentials are filled in. The interface is in Russian and all data is for demonstration only.
+
 ![Dispatcher dashboard: defect list, map and defect card](app/docs/screenshots/dispatcher-desktop.png)
 
 ## What it does
@@ -53,6 +55,6 @@ Run the API tests from the `app` folder:
 
 ## Status
 
-A working local MVP with demo data. It is not deployed publicly. A PostgreSQL configuration is included but has not been tested.
+A working MVP with a public demo that runs on SQLite. A PostgreSQL configuration is included but has not been tested.
 
 More details (in Russian): [app guide](app/README.md) · [API contract](app/docs/CONTRACT.md) · [checks and limitations](app/docs/VERIFICATION.md) · [original brief](docs/PROJECT-BRIEF.ru.md)
