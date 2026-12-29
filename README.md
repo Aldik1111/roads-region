@@ -1,55 +1,58 @@
-# Дороги области
+# Roads Region
 
-Обследование дорог, фиксация дефектов с координатами и контроль ремонта до независимой приёмки.
+**English** | [Русский](README.ru.md)
 
-**Код задачи GTON:** А-3. **Статус репозитория:** реализован локальный MVP с кабинетами инспектора, диспетчера и подрядчика. Код и сохранённый дизайн находятся в [`app/`](app/).
+A web app that takes a road defect from the first photo to an accepted repair. Dispatchers plan inspection routes, inspectors record defects with photos and GPS, and contractors submit repairs that only an inspector can accept.
 
-## Запуск приложения
+![Dispatcher dashboard: defect list, map and defect card](app/docs/screenshots/dispatcher-desktop.png)
 
-Инструкция установки и запуска: [app/README.md](app/README.md). Стек: React, TypeScript, Vite, Leaflet, FastAPI и SQLAlchemy. Локально используется SQLite; конфигурация PostgreSQL приложена.
+## What it does
 
-- [Сохранённый исходный дизайн](app/design/reference.html)
-- [Галерея экранов ПК, планшета и телефона](app/docs/GALLERY.html) — скачайте и откройте HTML в браузере.
-- [Контракт API](app/docs/CONTRACT.md)
-- [Проверки и ограничения MVP](app/docs/VERIFICATION.md)
+- **Dispatcher:** builds routes on a map, assigns inspectors and contractors, tracks deadlines and links duplicate reports.
+- **Inspector:** records a GPS track, reports defects with photos, and accepts a repair or returns it for rework.
+- **Contractor:** sees only their own assignments, starts work and submits a photo report.
 
-Перед отправкой 9 октября 2026 года: 20 серверных тестов проходят, production-сборка интерфейса проходит. Реальный GPS телефона и PostgreSQL ещё не проверены. База, загруженные фотографии, логи и установленные зависимости не входят в Git.
+| Inspector on a phone | Contractor dashboard |
+|---|---|
+| <img src="app/docs/screenshots/inspector-mobile-survey.png" alt="Inspector survey screen on a phone" width="240"> | <img src="app/docs/screenshots/contractor-desktop.png" alt="Contractor dashboard with assigned defects" width="560"> |
 
-## Маршруты и GPS
+## Engineering highlights
 
-Диспетчер задаёт A/B, выбирает один из предложенных путей и назначает инспектору. Инспектор выбирает маршрут из своих назначений. Работа инспектора требует актуальной геолокации; карты открываются на текущем месте и поддерживают колёсико и жест двумя пальцами.
+- Role checks run on the server, so contractors cannot open each other's defects or photos.
+- Repeated requests do not create duplicate defects, even if the connection drops after the server has saved the data.
+- Version checks prevent two people from silently overwriting each other's changes.
+- Defect drafts and photos are kept on the device and sent when the connection returns.
+- API tests cover the repair cycle, permissions, version conflicts and photo validation.
 
-- [Маршруты: проверка и ограничения](app/docs/ROUTES-VERIFICATION.md)
-- [Обязательная геолокация: проверка](app/docs/GPS-VERIFICATION.md)
-- [Новые экраны ПК и телефона](app/docs/ROUTES-GALLERY.html)
+## Stack
 
-## С чего начать
-1. Прочитать [полное описание и ТЗ](docs/SPECIFICATION.md).
-2. Выбрать одну из трёх инструкций ниже.
-3. Согласовать контракт и начать общий сквозной сценарий в первый день.
-4. При смене роли заполнить [передачу работы](docs/HANDOFF.md).
+Python, FastAPI, SQLAlchemy, SQLite · React, TypeScript, Vite, Leaflet · pytest
 
-| Роль в команде | Зона ответственности | Подробная инструкция |
-|---|---|---|
-| Участник 1 | Мобильный кабинет инспектора | [Задачи участника 1](participants/PARTICIPANT_1.md) |
-| Участник 2 | Сервер, данные и правила процесса | [Задачи участника 2](participants/PARTICIPANT_2.md) |
-| Участник 3 | Кабинеты диспетчера и подрядчика | [Задачи участника 3](participants/PARTICIPANT_3.md) |
+## Run locally
 
-Номера обозначают обязанности, а не людей. Ролями можно меняться. Имена и личные назначения здесь не фиксируются.
+Requires Python 3.12+ and Node.js 22+. Commands are for Windows PowerShell.
 
-## Документы
-- [Полное описание системы, MVP, статусы, контракт и критерии готовности](docs/SPECIFICATION.md)
-- [План на 3–4 дня](docs/PLAN.md)
-- [Правила совместной работы](docs/TEAMWORK.md)
-- [Шаблон передачи роли](docs/HANDOFF.md)
+```powershell
+cd app
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+cd frontend
+npm ci
+npm run build
+cd ..
+.\start-local.ps1
+```
 
-## Организация
-Владелец актуальности контракта данных — **Участник 2**. Контракт согласуют все трое.
-Ответственный за общий показ — **Участник 3**; каждый демонстрирует и проверяет свою часть.
-План предполагает трёх подготовленных участников и доступность необходимых исходных данных. Это оценка объёма одного проекта, не обещание достижения региональных KPI за несколько дней.
+Open http://localhost:8000 and pick a role on the sign-in page. Demo credentials are filled in automatically.
 
-## Данные и готовность
-Не загружать в Git реальные обращения, персональные сведения, исходные видео, ключи API и пароли. Использовать помеченные тестовые данные и примеры без чувствительных сведений.
-Готовность ограничена локальным MVP и проверками, указанными в отчёте. Демонстрационные учётные записи предназначены для локального запуска; production-развёртывание требует отдельной настройки.
+Run the API tests from the `app` folder:
 
-Источник постановки — таблица задач GTON, предоставленная пользователем, и согласованное в чатах описание. [Страница программы](https://astanahub.com/ru/l/GTON).
+```powershell
+.\.venv\Scripts\python.exe -m pytest backend/test_api.py -q
+```
+
+## Status
+
+A working local MVP with demo data. It is not deployed publicly. A PostgreSQL configuration is included but has not been tested.
+
+More details (in Russian): [app guide](app/README.md) · [API contract](app/docs/CONTRACT.md) · [checks and limitations](app/docs/VERIFICATION.md) · [original brief](docs/PROJECT-BRIEF.ru.md)
